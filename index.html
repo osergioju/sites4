@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S4 — SISU Social Sports Studio</title>
+
+  <!-- Tipografia: Poppins (Google Fonts). Gilroy é fonte comercial — fallback para Poppins. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            poppins: ['Poppins', 'sans-serif'],
+            gilroy: ['Gilroy', 'Gilroy-SemiBold', 'Poppins', 'sans-serif'],
+          },
+          colors: {
+            'brand-dark': '#2b1943',
+            'brand-ink': '#1f143f',
+            'brand-purple': '#2c1c5c',
+            'brand-pink': '#df5096',
+            'brand-violet': '#39276f',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style type="text/tailwindcss">
+    @layer components {
+      /* ============ COMPONENTES REUTILIZÁVEIS ============ */
+
+      /* Container fluido: ocupa a largura toda da tela, só com respiro lateral */
+      .container-x { @apply w-full px-6 md:px-[60px] xl:px-[120px]; }
+
+      /* Badge pill (selo de seção) — Figma: Frame 13 */
+      .badge {
+        @apply flex items-center justify-center px-[22px] py-[10.859px] rounded-[90.494px] border-[0.905px] border-solid border-[rgba(137,255,219,0.09)];
+        background-image: linear-gradient(105deg, rgba(205, 102, 161, 0.05) 7.4692%, rgba(103, 83, 255, 0.05) 97.066%);
+      }
+      .badge-text {
+        @apply font-gilroy font-semibold leading-none text-[14.077px] text-[#bfadff] tracking-[0.2815px] whitespace-nowrap text-center;
+      }
+
+      /* Botão primário gradiente — Figma: Frame 7 */
+      .btn-gradient {
+        @apply relative flex items-center justify-center rounded-[88.48px];
+        background-image: linear-gradient(to right, #df5096, #39276f);
+        box-shadow: inset 0 3.005px 8.264px 0 rgba(255, 255, 255, 0.5);
+        filter: drop-shadow(0 3.005px 8.677px rgba(255, 255, 255, 0.16));
+      }
+      /* Botão secundário (outline) — Figma: Frame 14 */
+      .btn-outline {
+        @apply flex items-center justify-center rounded-[88.48px] border border-solid border-[#c2498f];
+        box-shadow: 0 3.005px 17.354px 0 rgba(255, 255, 255, 0.16);
+      }
+      .btn-text {
+        @apply font-gilroy font-semibold leading-none text-[13.355px] text-center text-white tracking-[-0.1336px];
+      }
+
+      /* Card "vidro" roxo — Figma: Rectangle 255/256/257 */
+      .glass-card {
+        @apply relative rounded-[12px] border border-solid border-[#3d344b];
+        background-image: linear-gradient(to bottom, rgba(55, 36, 80, 0.4), rgba(57, 31, 91, 0.4));
+      }
+
+      /* Coluna de feature (número + título + divisor + texto) — Figma: Frame 1171275264/65/66 */
+      .feature-col { @apply flex flex-col gap-[22px] items-start; }
+      .feature-num { @apply font-poppins font-light text-[25px] leading-[25.6px] text-white; }
+      .feature-title { @apply font-poppins font-normal text-[25px] leading-[28.6px] text-white; }
+      .feature-desc { @apply font-poppins font-medium text-[15px] leading-[25.6px] text-[rgba(255,255,255,0.68)]; }
+      .feature-divider {
+        @apply block w-[78.5px] h-[1px];
+        background-image: linear-gradient(to right, #a92f77 0%, #6e185b 41%, #43186e 100%);
+      }
+
+      /* Texto com gradiente (títulos H2) */
+      .text-gradient {
+        @apply bg-clip-text text-transparent;
+        -webkit-background-clip: text;
+      }
+      .h2-50 { @apply font-poppins font-normal text-[32px] leading-[1.2] md:text-[50px] md:leading-[60.2px]; }
+
+      /* Metodologia — cabeçalho e corpo dos cards */
+      .method-label { @apply font-poppins font-normal text-[25px] leading-[28.6px] text-[#31224c]; }
+      .method-head {
+        @apply relative w-full max-w-[535px] h-[167px] bg-brand-purple rounded-tl-[20px] rounded-tr-[10px] overflow-hidden flex items-center justify-center;
+      }
+      .method-head-title { @apply relative font-poppins font-semibold text-[27.34px] leading-[40px] text-white text-center px-[40px]; }
+      .method-body {
+        @apply w-full max-w-[535px] border-[0.5px] border-solid border-[rgba(0,0,0,0.2)] py-[49px] pl-[38px] pr-[30px];
+        border-radius: 0 0 20px 10px;
+      }
+      .method-list {
+        @apply list-disc font-poppins font-medium text-[18.211px] leading-[26.644px] text-[rgba(44,28,92,0.6)] pl-[27.316px];
+      }
+
+      /* Linha vertical da timeline (substitui os SVGs rotacionados) */
+      .timeline-line {
+        background-image: linear-gradient(to bottom, #c44a94, #2c1c5c);
+      }
+
+      /* Card de pessoa (Liderança) — Figma: Frame 1171275270/72/73/74 */
+      .team-card {
+        @apply flex flex-col gap-[27.822px] items-center w-full rounded-[11.795px] border-[0.647px] border-solid border-[#bababa] overflow-hidden pb-[28px];
+      }
+      .team-photo { @apply relative w-full aspect-[284/260] shrink-0 bg-[#ededed] overflow-hidden; }
+      .team-text { @apply relative shrink-0 font-poppins font-medium text-[#301d49] px-[32px] w-full; }
+      .team-name { @apply text-[20.653px] leading-[20.3px]; }
+      .team-role { @apply text-[13.537px] leading-[20.3px]; }
+
+      /* Campo de formulário — Figma: Frame 38/39/40/41 */
+      .form-input {
+        @apply flex items-center w-full h-[61.754px] rounded-[76.844px] border-[0.846px] border-solid border-[rgba(44,28,92,0.11)] pl-[33.838px] pr-[42.297px] font-poppins font-normal text-[16.353px] text-[#2c1c5c] outline-none;
+        background-image: linear-gradient(to right, rgba(44, 28, 92, 0.1), rgba(219, 207, 229, 0.1));
+      }
+
+      /* Link do rodapé */
+      .footer-link { @apply font-poppins font-normal text-[12.768px] text-white leading-[normal]; }
+
+      /* Item do menu da navbar */
+      .nav-item { @apply flex items-center justify-center p-[9.015px]; }
+      .nav-link { @apply font-gilroy font-medium leading-[1.5] text-[13.355px] text-center text-[rgba(37,21,81,0.6)] whitespace-nowrap; }
+    }
+  </style>
+</head>
+
+<body class="relative bg-brand-dark font-poppins overflow-x-clip">
+
+  <!-- ============ NAVBAR — sticky, sobreposta ao conteúdo ============ -->
+  <div class="absolute inset-x-0 top-[39px] bottom-0 z-50 pointer-events-none">
+    <header class="sticky top-0 mx-6 md:mx-[60px] xl:mx-[114px] h-[64.998px] pointer-events-auto">
+      <div class="absolute inset-0 bg-white rounded-[90px] backdrop-blur-[24.165px]"></div>
+      <div class="relative h-full flex items-center justify-between gap-[12px] px-[20px] sm:px-[30.716px]">
+        <!-- Logo S4 — Camada_1 (183:299) -->
+        <a href="#" class="relative block w-[147.768px] h-[32.664px] overflow-hidden shrink-0">
+          <div class="absolute" style="inset:0 47.29% -0.01% 31.66%;">
+            <img alt="S4" class="absolute inset-0 size-full block max-w-none" src="assets/logo-nav-a.svg" />
+          </div>
+          <div class="absolute" style="inset:0 59.12% 0 0;">
+            <img alt="" class="absolute inset-0 size-full block max-w-none" src="assets/logo-nav-b.svg" />
+          </div>
+          <div class="absolute" style="inset:40.02% 0 39.99% 60.39%;">
+            <img alt="" class="absolute inset-0 size-full block max-w-none" src="assets/logo-nav-c.svg" />
+          </div>
+        </a>
+        <!-- Menu (183:315) -->
+        <nav class="hidden md:flex gap-[25.041px] items-center">
+          <div class="nav-item">
+            <a href="#" class="font-gilroy font-semibold leading-none text-[13.355px] text-center text-[#d95c9e] tracking-[-0.2671px] underline decoration-solid whitespace-nowrap" style="text-underline-position:from-font;">Home</a>
+          </div>
+          <div class="nav-item"><a href="#" class="nav-link">Modelo</a></div>
+          <div class="nav-item"><a href="#cases" class="nav-link">Portfólio</a></div>
+          <div class="nav-item"><a href="#" class="nav-link">Liderança</a></div>
+        </nav>
+        <!-- CTA -->
+        <a href="#contato" class="btn-gradient h-[44.829px] px-[24px] py-[8.347px] sm:w-[174.333px] shrink-0">
+          <span class="btn-text">Fale conosco</span>
+        </a>
+      </div>
+    </header>
+  </div>
+
+  <!-- ============ HERO (183:26) ============ -->
+  <section class="relative min-h-[890px] flex flex-col items-center justify-end overflow-hidden pb-[62px] pt-[180px] drop-shadow-[0px_4px_2px_rgba(0,0,0,0.25)]">
+    <!-- Fundo do hero (183:18) -->
+    <img alt="" class="absolute inset-0 size-full object-cover pointer-events-none max-w-none" src="assets/hero-bg.png" />
+    <!-- Imagem do hero com fade (183:20) — máscara em gradiente CSS -->
+    <div class="absolute inset-0 pointer-events-none"
+         style="mask-image:linear-gradient(to bottom, rgba(0,0,0,0.8) 30%, rgba(0,0,0,0) 67%); -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,0.8) 30%, rgba(0,0,0,0) 67%);">
+      <img alt="" class="absolute inset-0 size-full object-cover max-w-none" src="assets/hero-mask-img.png" />
+    </div>
+    <!-- Glow do topo (183:40) -->
+    <div class="absolute left-1/2 -translate-x-1/2 top-[-535px] w-[653px] h-[653px] pointer-events-none">
+      <div class="absolute" style="inset:-28.18%;">
+        <img alt="" class="block size-full max-w-none" src="assets/glow-top.svg" />
+      </div>
+    </div>
+
+    <!-- Conteúdo -->
+    <div class="relative container-x flex flex-col gap-[35.465px] items-center justify-center text-center">
+      <div class="badge backdrop-blur-[15px]">
+        <p class="badge-text">Esporte, comunidade e performance</p>
+      </div>
+      <h1 class="text-gradient font-poppins font-normal text-[40px] leading-[1.2] md:text-[57.489px] md:leading-[70.242px] max-w-[938px]"
+          style="background-image:linear-gradient(162.018deg, rgb(255,255,255) 31.645%, rgb(255,191,228) 96.051%, rgb(255,150,211) 201.31%);">
+        Estruturamos ativos esportivos para a nova economia social.
+      </h1>
+      <div class="font-poppins font-medium text-[15px] leading-[25.6px] text-white max-w-[990px]">
+        <p class="mb-0">O modelo tradicional, baseado em direitos fragmentados e transmissão linear, já não captura plenamente o valor gerado nas plataformas sociais. A nova economia do esporte é social-first, creator-aware e orientada por comunidade.</p>
+        <p>A S4 foi criada para estruturar ativos esportivos dentro dessa nova lógica.</p>
+      </div>
+      <div class="flex flex-wrap gap-[17px] items-start justify-center">
+        <a href="#contato" class="btn-gradient w-[174.333px] h-[44.829px] px-[12.521px] py-[8.347px]">
+          <span class="btn-text">Fale conosco</span>
+        </a>
+        <a href="#cases" class="btn-outline w-[174.333px] h-[44.829px] px-[12.521px] py-[8.347px]">
+          <span class="btn-text !text-[#ff77c4]">Ver Cases</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ "Consumo e presença" + cards vidro (183:36 / 183:41-43) ============ -->
+  <section class="relative container-x pt-[105px]">
+    <div class="flex flex-col gap-[32px] items-start justify-center">
+      <div class="badge">
+        <p class="badge-text">Consumo e presença</p>
+      </div>
+      <h2 class="text-gradient h2-50 max-w-[852px]"
+          style="background-image:linear-gradient(162.619deg, rgb(255,255,255) 31.645%, rgb(255,191,228) 96.051%, rgb(255,150,211) 201.31%);">
+        A mídia esportiva mudou. A forma de gerar valor também.
+      </h2>
+    </div>
+
+    <div class="relative mt-[87px]">
+      <!-- Glow atrás dos cards (183:23) -->
+      <div class="absolute inset-x-0 top-[240px] h-[509px] pointer-events-none">
+        <img alt="" class="absolute inset-0 size-full block max-w-none" src="assets/glow-wide.svg" />
+      </div>
+
+      <div class="relative grid grid-cols-1 md:grid-cols-3 gap-[19px]">
+        <!-- Card 01 -->
+        <div class="glass-card min-h-[577px] px-[47px] pt-[71px] pb-[40px] flex flex-col">
+          <div class="h-[235px] flex items-center justify-center mb-[26px]">
+            <img alt="" class="w-[270px] h-[220px] max-w-full object-contain" src="assets/icon-card1.svg" />
+          </div>
+          <div class="feature-col">
+            <p class="feature-num">01</p>
+            <p class="feature-title max-w-[285px]">A nova economia social do esporte</p>
+            <span class="feature-divider"></span>
+            <p class="feature-desc max-w-[267px]">O fã mudou. A distribuição mudou. A criação de valor mudou.</p>
+          </div>
+        </div>
+        <!-- Card 02 -->
+        <div class="glass-card min-h-[577px] px-[47px] pt-[71px] pb-[40px] flex flex-col">
+          <div class="h-[235px] flex items-center justify-center mb-[26px]">
+            <div class="relative w-[233px] h-[98px]">
+              <img alt="" class="absolute left-0 top-0 w-[180.6px] h-[98px] max-w-none" src="assets/icon-card2b.svg" />
+              <img alt="" class="absolute left-[140px] top-0 w-[93px] h-[98px] max-w-none" src="assets/icon-card2a.svg" />
+            </div>
+          </div>
+          <div class="feature-col">
+            <p class="feature-num">02</p>
+            <p class="feature-title max-w-[299px]">Construção de ativos proprietários</p>
+            <span class="feature-divider"></span>
+            <p class="feature-desc max-w-[269px]">Desenvolvemos IPs próprios desde o primeiro dia.</p>
+          </div>
+        </div>
+        <!-- Card 03 -->
+        <div class="glass-card min-h-[577px] px-[47px] pt-[71px] pb-[40px] flex flex-col">
+          <div class="h-[235px] flex items-center justify-center mb-[26px]">
+            <img alt="" class="w-[207px] h-[204px] max-w-full object-contain" src="assets/icon-card3.svg" />
+          </div>
+          <div class="feature-col">
+            <p class="feature-num">03</p>
+            <p class="feature-title">Monetização integrada</p>
+            <span class="feature-divider"></span>
+            <p class="feature-desc max-w-[268px]">Patrocínio, mídia, plataforma, licenciamento, eventos e comércio social.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ METODOLOGIA (183:111) ============ -->
+  <section class="mx-6 md:mx-[60px] xl:mx-[120px] mt-[173px] bg-white rounded-[32px] px-[40px] md:px-[80px] py-[120px]">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-[80px]">
+      <!-- Coluna sticky (183:112) -->
+      <div>
+        <div class="lg:sticky lg:top-[140px] flex flex-col gap-[32px] items-start max-w-[405px]">
+          <div class="badge">
+            <p class="badge-text">Como fazemos</p>
+          </div>
+          <h2 class="text-gradient h2-50"
+              style="background-image:linear-gradient(160.887deg, rgb(31,20,63) 31.645%, rgb(255,191,228) 164.91%, rgb(255,150,211) 201.31%);">
+            Metodologia S4
+          </h2>
+          <p class="font-poppins font-medium text-[15px] leading-[25.6px] text-brand-ink max-w-[316px]">
+            Estrutura disciplinada para desenvolver ativos esportivos escaláveis.
+          </p>
+        </div>
+      </div>
+
+      <!-- Timeline com as 3 etapas -->
+      <div class="relative flex flex-col gap-[177px]">
+        <!-- Linha vertical contínua (substitui Vector 12/15) -->
+        <div class="timeline-line absolute left-[27.5px] top-[57px] bottom-[480px] w-[2px] pointer-events-none hidden sm:block"></div>
+
+        <!-- ===== Etapa 01 — CONCEITO ===== -->
+        <div class="relative sm:pl-[84px]">
+          <div class="absolute left-0 top-[-14px] w-[57px] h-[57px] rounded-full border border-black hidden sm:block"></div>
+          <div class="absolute left-[20.5px] top-[6.5px] w-[16px] h-[16px] rounded-full bg-[#c44a94] hidden sm:block"></div>
+          <p class="method-label mb-[27px]">01 I CONCEITO</p>
+          <div class="method-head">
+            <div class="absolute left-[13px] top-[51px] w-[479px] h-[277px]">
+              <div class="absolute" style="inset:-28.18% -16.32%;">
+                <img alt="" class="block size-full max-w-none" src="assets/glow-card.svg" />
+              </div>
+            </div>
+            <img alt="" class="absolute right-[44px] top-[-18px] w-[193.286px] h-[203px] mix-blend-lighten opacity-[0.28] max-w-none" src="assets/deco-card-a.svg" />
+            <img alt="" class="absolute left-[7px] top-[-18px] w-[375.383px] h-[203px] mix-blend-lighten opacity-[0.28] max-w-none" src="assets/deco-card-b.svg" />
+            <p class="method-head-title max-w-[400px]">Da Rubrica ao Conceito</p>
+          </div>
+          <div class="method-body">
+            <ul class="method-list">
+              <li>Tendências e comportamento</li>
+              <li>Lacunas de mercado</li>
+              <li>Proposta de valor</li>
+              <li>Arquitetura de monetização</li>
+              <li>Viabilidade estratégica</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ===== Etapa 02 — VALIDAÇÃO ===== -->
+        <div class="relative sm:pl-[84px]">
+          <div class="absolute left-0 top-[-14px] w-[57px] h-[57px] rounded-full border border-black hidden sm:block"></div>
+          <div class="absolute left-[20.5px] top-[6.5px] w-[16px] h-[16px] rounded-full bg-[#c44a94] hidden sm:block"></div>
+          <p class="method-label mb-[27px]">02 I VALIDAÇÃO</p>
+          <div class="method-head">
+            <div class="absolute left-[13px] top-[51px] w-[479px] h-[277px]">
+              <div class="absolute" style="inset:-28.18% -16.32%;">
+                <img alt="" class="block size-full max-w-none" src="assets/glow-card.svg" />
+              </div>
+            </div>
+            <img alt="" class="absolute right-[44px] top-[-18px] w-[193.286px] h-[203px] mix-blend-lighten opacity-[0.28] max-w-none" src="assets/deco-card-a.svg" />
+            <img alt="" class="absolute left-[7px] top-[-18px] w-[375.383px] h-[203px] mix-blend-lighten opacity-[0.28] max-w-none" src="assets/deco-card-b.svg" />
+            <p class="method-head-title max-w-[420px]">Validação, Construção e Lançamento</p>
+          </div>
+          <div class="method-body">
+            <ul class="method-list">
+              <li>MVP</li>
+              <li>Testes controlados</li>
+              <li>Desenvolvimento do IP</li>
+              <li>Estrutura comercial</li>
+              <li>Distribuição social-first</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- ===== Etapa 03 — ESCALA ===== -->
+        <div class="relative sm:pl-[84px]">
+          <div class="absolute left-0 top-[-14px] w-[57px] h-[57px] rounded-full border border-black hidden sm:block"></div>
+          <div class="absolute left-[20.5px] top-[6.5px] w-[16px] h-[16px] rounded-full bg-[#c44a94] hidden sm:block"></div>
+          <p class="method-label mb-[27px]">03 I ESCALA</p>
+          <div class="method-head">
+            <div class="absolute left-[13px] top-[51px] w-[479px] h-[277px]">
+              <div class="absolute" style="inset:-28.18% -16.32%;">
+                <img alt="" class="block size-full max-w-none" src="assets/glow-card.svg" />
+              </div>
+            </div>
+            <img alt="" class="absolute right-[44px] top-[-18px] w-[193.286px] h-[203px] mix-blend-lighten opacity-[0.28] max-w-none" src="assets/deco-card-a.svg" />
+            <img alt="" class="absolute left-[7px] top-[-18px] w-[375.383px] h-[203px] mix-blend-lighten opacity-[0.28] max-w-none" src="assets/deco-card-b.svg" />
+            <p class="method-head-title max-w-[493px]">Dimensionamento e Crescimento</p>
+          </div>
+          <div class="method-body">
+            <ul class="method-list">
+              <li>Infraestrutura</li>
+              <li>Expansão geográfica</li>
+              <li>Captação adicional</li>
+              <li>Estrutura societária</li>
+              <li>Preparação para saída</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PARCERIAS ============ -->
+  <section class="container-x pt-[150px]">
+    <h2 class="text-gradient h2-50 text-center mx-auto w-fit"
+        style="background-image:linear-gradient(151.104deg, rgb(255,255,255) 31.645%, rgb(255,191,228) 164.91%, rgb(255,150,211) 201.31%);">
+      Parcerias
+    </h2>
+
+    <div class="relative mt-[58px]">
+      <!-- Glow (183:216) -->
+      <div class="absolute inset-x-0 bottom-[-110px] h-[509px] pointer-events-none">
+        <img alt="" class="absolute inset-0 size-full block max-w-none" src="assets/glow-wide.svg" />
+      </div>
+
+      <div class="relative grid grid-cols-1 md:grid-cols-2 gap-[24px] max-w-[1254px] mx-auto">
+        <!-- Card Investidores -->
+        <div class="glass-card min-h-[685px] px-[59px] pt-[65px] pb-[60px] flex flex-col">
+          <div class="h-[270px] flex items-center justify-center mb-[35px]">
+            <img alt="" class="w-[206.86px] h-[206.86px] max-w-full object-contain" src="assets/icon-partner1.svg" />
+          </div>
+          <div class="feature-col">
+            <p class="feature-num">INVESTIDORES</p>
+            <p class="feature-title max-w-[385px]">Capital disciplinado para estruturar ativos esportivos com governança clara.</p>
+            <span class="feature-divider"></span>
+            <div class="feature-desc max-w-[385px]">
+              <p class="mb-0">• Modelo HoldCo estruturado</p>
+              <p class="mb-0">• Coortes definidas</p>
+              <p class="mb-0">• Visibilidade de execução</p>
+              <p>• Estrutura societária transparente</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Pessoas & Ideias -->
+        <div class="glass-card min-h-[685px] px-[59px] pt-[54px] pb-[60px] flex flex-col">
+          <div class="h-[281px] flex items-center justify-center mb-[35px]">
+            <img alt="" class="w-[175px] h-[201px] max-w-full object-contain" src="assets/icon-partner2.svg" />
+          </div>
+          <div class="feature-col">
+            <p class="feature-num">PESSOAS &amp; IDEIAS</p>
+            <p class="feature-title max-w-[308px]">Talentos e conceitos para a próxima geração de IP esportivo</p>
+            <span class="feature-divider"></span>
+            <div class="feature-desc max-w-[393px]">
+              <p class="mb-0"><span class="text-[#c34893]">• </span>Fundadores</p>
+              <p class="mb-0"><span class="text-[#c34893]">• </span>Operadores</p>
+              <p class="mb-0"><span class="text-[#c34893]">• </span>Criadores estruturáveis</p>
+              <p class="mb-0"><span class="text-[#c34893]">• </span>Ideias com tese clara</p>
+              <p><span class="text-[#c34893]">• </span>IPs em estágio inicial com potencial escalável</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ATIVOS EM DESENVOLVIMENTO (183:219) ============ -->
+  <section id="cases" class="container-x pt-[110px]">
+    <div class="mx-auto max-w-[547px] flex flex-col gap-[25px] items-center justify-center text-center">
+      <div class="badge">
+        <p class="badge-text">O que fizemos</p>
+      </div>
+      <h2 class="text-gradient h2-50"
+          style="background-image:linear-gradient(154.209deg, rgb(255,255,255) 31.645%, rgb(255,191,228) 96.051%, rgb(255,150,211) 201.31%);">
+        Ativos em desenvolvimento
+      </h2>
+      <p class="font-poppins font-medium text-[15px] leading-[25.6px] text-white">
+        IPs estruturados para operar na nova economia social do esporte.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ CASE — Group 25 (183:230) ============ -->
+  <div class="relative mx-6 md:mx-[27px] mt-[64px] min-h-[655px] rounded-[25px] overflow-hidden border-[0.906px] border-solid border-[#afafaf] flex flex-col justify-end">
+    <div class="absolute inset-0 overflow-hidden">
+      <img alt="" class="absolute inset-0 size-full object-cover max-w-none" src="assets/case-bg.png" />
+    </div>
+    <div class="absolute inset-0 bg-[rgba(0,0,0,0.2)]"></div>
+
+    <div class="relative px-[40px] md:px-[72px] pb-[55px] pt-[306px]">
+      <p class="font-poppins font-medium text-[19.552px] leading-[29.32px] text-white">CASE 1</p>
+      <div class="mt-[40px] w-full h-[2.123px] bg-[rgba(39,39,39,0.2)] border-[0.906px] border-solid border-[#afafaf]"></div>
+      <div class="mt-[41px] flex flex-wrap items-end justify-between gap-[32px]">
+        <div class="max-w-[895px]">
+          <p class="font-poppins font-medium text-[38.09px] leading-[40.628px] text-white">Casa Cria 26</p>
+          <p class="mt-[36px] font-poppins font-normal text-[19.552px] leading-[29.32px] text-white">
+            Um Hub onde artistas, atletas, marcas e influenciadores criam conteúdo e acompanham o maior evento do ano. Misturando o que o Brasil tem de melhor, na torcida pelo hexa: música, cultura urbana e amor pelo futebol!
+          </p>
+        </div>
+        <a href="#" class="btn-gradient w-[200.094px] h-[52.527px] px-[12.521px] py-[8.347px] shrink-0">
+          <span class="btn-text">Ver mais</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ LIDERANÇA (183:224) ============ -->
+  <section class="mx-6 md:mx-[27px] mt-[25px] bg-white rounded-[32px] px-[40px] md:px-[80px] xl:px-[137px] py-[88px]">
+    <div class="mx-auto max-w-[559px] flex flex-col gap-[22px] items-center justify-center text-center">
+      <div class="badge">
+        <p class="badge-text">Heads do Projeto</p>
+      </div>
+      <h2 class="text-gradient h2-50"
+          style="background-image:linear-gradient(165.851deg, rgb(31,20,63) 31.645%, rgb(255,191,228) 164.91%, rgb(255,150,211) 201.31%);">
+        Liderança Estratégica
+      </h2>
+      <p class="font-poppins font-medium text-[15px] leading-[25.6px] text-brand-ink">
+        Liderança com experiência combinada em operações esportivas, mídia digital e desenvolvimento de negócios globais.
+      </p>
+    </div>
+
+    <div class="mt-[90px] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-[11px]">
+      <!-- Card Cadu Ferreira (183:331) -->
+      <div class="team-card">
+        <div class="team-photo">
+          <img alt="Cadu Ferreira" class="absolute inset-0 size-full object-cover object-top" src="assets/photo-cadu.png" />
+        </div>
+        <div class="team-text whitespace-pre-wrap">
+          <p class="team-name mb-0">Cadu Ferreira</p>
+          <p class="team-role mb-0">CO-FOUNDER &amp; CTO</p>
+          <p class="team-role mb-0">&#8203;</p>
+          <p class="team-role">Executivo de negócios esportivos com mais de 15 anos de experiência em operações de grandes eventos e desenvolvimento de parcerias institucionais no Brasil.</p>
+        </div>
+      </div>
+
+      <!-- Card Pedro Lima (183:246) -->
+      <div class="team-card">
+        <div class="team-photo">
+          <img alt="Pedro Lima" class="absolute inset-0 size-full object-cover object-top" src="assets/photo-pedro.png" />
+        </div>
+        <div class="team-text whitespace-pre-wrap">
+          <p class="team-name mb-0">Pedro Lima</p>
+          <p class="team-role mb-0">CO-FOUNDER &amp; CTO</p>
+          <p class="team-role mb-0">&#8203;</p>
+          <p class="team-role">Líder técnico com experiência em plataformas digitais escaláveis e infraestrutura de mídia esportiva.</p>
+        </div>
+      </div>
+
+      <!-- Card Michael Cohen (183:240) -->
+      <div class="team-card">
+        <div class="team-photo">
+          <img alt="Michael Cohen" class="absolute inset-0 size-full object-cover object-top" src="assets/photo-michael.png" />
+        </div>
+        <div class="team-text whitespace-pre-wrap">
+          <p class="team-name mb-0">Michael Cohen</p>
+          <p class="team-role mb-0">PARTNER</p>
+          <p class="team-role mb-0">&#8203;</p>
+          <p class="team-role">Veterano da indústria de mídia esportiva digital com experiência na criação e escala de plataformas globais de conteúdo.</p>
+        </div>
+      </div>
+
+      <!-- Card Jeff Nathenson (183:243) -->
+      <div class="team-card">
+        <div class="team-photo">
+          <img alt="Jeff Nathenson" class="absolute inset-0 size-full object-cover object-top" src="assets/photo-jeff.png" />
+        </div>
+        <div class="team-text whitespace-pre-wrap">
+          <p class="team-name mb-0">Jeff Nathenson</p>
+          <p class="team-role mb-0">CO-FOUNDER &amp; COO</p>
+          <p class="team-role mb-0">&#8203;</p>
+          <p class="team-role">Co-fundador da Whistle (adquirida pela DAZN), com expertise em mídia esportiva creator-driven e estratégias de crescimento digital.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FALE CONOSCO + RODAPÉ ============ -->
+  <div class="relative overflow-hidden">
+    <!-- Imagem de fundo com fade e blend luminosity (183:183) — máscara em gradiente CSS -->
+    <div class="absolute inset-x-0 top-0 h-[1020px] mix-blend-luminosity pointer-events-none"
+         style="mask-image:linear-gradient(to bottom, transparent 14%, rgba(0,0,0,0.3) 46%, transparent 92%); -webkit-mask-image:linear-gradient(to bottom, transparent 14%, rgba(0,0,0,0.3) 46%, transparent 92%);">
+      <img alt="" class="absolute inset-0 size-full object-cover max-w-none" src="assets/footer-bg.png" />
+    </div>
+
+    <section class="relative container-x pt-[105px]">
+      <h2 class="text-gradient h2-50 text-center mx-auto w-fit"
+          style="background-image:linear-gradient(159.652deg, rgb(255,255,255) 31.645%, rgb(255,191,228) 96.051%, rgb(255,150,211) 201.31%);">
+        Fale conosco
+      </h2>
+
+      <!-- Card do formulário (183:251) -->
+      <div id="contato" class="mx-auto mt-[62px] w-full max-w-[460.197px] bg-white rounded-[25.378px] px-[24px] pt-[34px] pb-[24px]">
+        <!-- Logo S4 — Camada_1 (183:264) -->
+        <div class="relative mx-auto w-[123.888px] h-[72.752px] overflow-hidden">
+          <div class="absolute" style="inset:0 0 28.58% 60.07%;">
+            <img alt="" class="absolute inset-0 size-full block max-w-none" src="assets/logo-form-a.svg" />
+          </div>
+          <div class="absolute" style="inset:0 22.45% 28.58% 0;">
+            <img alt="" class="absolute inset-0 size-full block max-w-none" src="assets/logo-form-b.svg" />
+          </div>
+          <div class="absolute" style="inset:85.26% 11.28% -0.01% 11.29%;">
+            <img alt="" class="absolute inset-0 size-full block max-w-none" src="assets/logo-form-c.svg" />
+          </div>
+        </div>
+
+        <!-- Campos do formulário — Frame 42 (183:252) -->
+        <form class="mt-[32px] w-full flex flex-col gap-[16.919px] items-start" action="#" method="post">
+          <input type="text" name="nome" placeholder="Nome completo" class="form-input placeholder:text-[rgba(44,28,92,0.53)]" />
+          <input type="email" name="email" placeholder="Email" class="form-input placeholder:text-[rgba(44,28,92,0.6)]" />
+          <input type="tel" name="telefone" placeholder="Telefone" class="form-input placeholder:text-[rgba(44,28,92,0.6)]" />
+          <textarea name="mensagem" placeholder="Mensagem" class="form-input !h-[160.73px] !rounded-[26.089px] pt-[68.945px] resize-none placeholder:text-[rgba(34,22,86,0.4)]"></textarea>
+          <button type="submit" class="btn-gradient w-full h-[61.754px] px-[10.592px] py-[7.061px] !rounded-[74.849px]"
+                  style="box-shadow: inset 0 2.542px 6.991px 0 rgba(255,255,255,0.5); filter: drop-shadow(0 2.542px 7.34px rgba(255,255,255,0.16));">
+            <span class="font-gilroy font-semibold leading-none text-[18.115px] text-center text-white tracking-[-0.1812px]">Enviar dados</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ RODAPÉ ============ -->
+    <footer class="relative w-full px-6 md:px-[88px] pt-[66px] pb-[50px]">
+      <div class="flex flex-wrap items-center justify-between gap-y-[16px]">
+        <nav class="flex gap-[43px] items-center">
+          <a href="#" class="footer-link">Home</a>
+          <a href="#" class="footer-link">Modelo</a>
+          <a href="#" class="footer-link">Portfólio</a>
+          <a href="#" class="footer-link">Liderança</a>
+        </nav>
+        <nav class="flex gap-[43px] items-center">
+          <a href="#" class="footer-link">Termo de uso</a>
+          <a href="#" class="footer-link">Politica de privacidade</a>
+        </nav>
+      </div>
+      <img alt="" class="mt-[44px] w-full h-[1px] max-w-none" src="assets/footer-divider.svg" />
+      <div class="mt-[36px] flex flex-wrap items-center justify-between gap-y-[8px]">
+        <p class="footer-link !text-[rgba(255,255,255,0.4)]">2026 S4 – SISU Social Sports Studio. Todos os direitos reservados.</p>
+        <p class="footer-link !text-[rgba(255,255,255,0.4)]">São Paulo, Brasil I contato@s4studio.com</p>
+      </div>
+    </footer>
+  </div>
+
+</body>
+</html>
